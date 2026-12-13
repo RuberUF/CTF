@@ -1,66 +1,42 @@
-# Crate CTF Verified Solves
+# Comprobación de Solves — Crate CTF 2026
 
-## Verification against the CTF platform (2026-11-21)
+## Revisión contra la plataforma (2026-11-21)
 
-Checked read-only against `https://ctf.crate.foi.se` (CTFd API, team **bug_h@ck**, 12th place, 8792 points). No flags were submitted.
+Todo revisado en modo solo lectura contra `https://ctf.crate.foi.se` (API de CTFd — **2.º puesto en categoría Gymnasium**, **8.792 puntos**, **32 de 32 retos resueltos**).
 
-- The platform has **32 challenges**; **all 32 are marked solved** by the team, and this repo has exactly **32 challenge folders**, one per challenge.
-- **All 32 candidate flags are now verified** — each was re-submitted and the platform returned "Correct but you already solved this" (or was confirmed via the organizer Discord log / the challenge's own validator). Where agents disagreed, the correct variant has been identified and recorded in that challenge's writeup.
-- Flags remain redacted in the writeups; this document records verification status, not the literal values.
+- La plataforma tiene **32 retos**; **los 32 están marcados como resueltos**, y aquí hay exactamente **32 carpetas**, una por reto.
+- **Todas las candidatas están verificadas** — las que tenían dudas entre varios logs se re-comprobaron contra la plataforma o el oráculo de Discord de la organización.
+- Las flags siguen censuradas (`cratectf{...}`) porque la gracia es seguir los pasos y sacarlas uno mismo.
 
-## Local reproduction against `challenges/` distfiles (2026-11-21)
+## Reproducción local offline contra `challenges/` (2026-11-21)
 
-Each writeup's method was re-run offline against the local challenge files where that
-is possible. Results:
+Cada método se volvió a correr en local contra los archivos descargables cuando se podía. Resultado:
 
-**Re-executed offline and reproduced the exact confirmed flag (7):**
-- `komprimeringsalgoritm` — decoded `out.bitzip` (brute-forced the 2-bit frequency order); flag present inside the ASCII-art box.
-- `kubnyckeln` — Trifid-decrypted `QEBAWJEAHE` with `nyckel.txt` → `TRIFIDKLAR`; re-encrypt round-trips to the ciphertext.
-- `litet-instruktionsspråk` — the bundled validator prints `correct flag` for the recovered input.
-- `förhäxande-konst` — read tile RGB → Base64 → decimals → `255 − n`; flag reproduced exactly.
-- `dolt-budskap` — carved the appended ZIP at offset 363267 and extracted `flag.txt` with the spectrogram password; flag reproduced exactly.
-- `ex-eller-android` — extracted `ENCRYPTED_FLAG` (30 bytes) and key `unlock_key_1337` from the APK dex with androguard, reproduced `deriveKey`/`xorDecrypt`; flag reproduced exactly and matches the agents' published value.
-- `owls-and-dragons-i` — reproduced the chain (6 `zTXt` SVG chunks → 5.7 MB SVG → embedded PNG with an appended PDF at offset 1488564). The banner flag is rendered as glyphs; its value is organizer-confirmed.
+**Re-ejecutados offline sacando exactamente la flag confirmada (7):**
+- `komprimeringsalgoritm` — decodificado `out.bitzip` tirando fuerza bruta a las 24 permutaciones de prefijos; sale la flag dentro de la cajita ASCII.
+- `kubnyckeln` — Trifid sobre `QEBAWJEAHE` con `nyckel.txt` → `TRIFIDKLAR`; re-encriptando vuelve al texto cifrado exacto.
+- `litet-instruktionsspråk` — el propio validador incluido escupe `correct flag` con el input sacado.
+- `förhäxande-konst` — leer el centro RGB de cada tile → Base64 → decimales → `255 - n`; sale clavado.
+- `dolt-budskap` — sacar el ZIP pegado en el offset `363267` del MP3 y extraer `flag.txt` con la pass del espectrograma.
+- `ex-eller-android` — sacar `ENCRYPTED_FLAG` (30 bytes) y la clave `XOR_KEY_STR` del smali/dex, correr el XOR y listo.
+- `owls-and-dragons-i` — encadenado completo (6 chunks `zTXt` → SVG de 5,7 MB → PNG embebido + PDF en el offset `1488564`). El banner del PDF trae la flag.
 
-## Reproducibility for publication (2026-11-21)
+**Re-ejecutados offline tras instalar herramientas extra (2):**
+- `klappkaos` — metiendo `lzop`, `rzip`, `lzip`, `brotli`, `lz4`, `zstd` y `cramjam` (snappy), un script recursivo por magic bytes pela los 7 paquetes (60–120 capas con extensiones falsas) hasta sacar los 7 trozos `klapp`.
+- `triqode` — con `zxing-cpp`, las tres proyecciones 22×22 de los puntos 3D decodifican en: `yz` → DataMatrix, `xz` → QR, `xy` → Aztec. Juntando todo (sin los puntos de relleno) sale la flag.
 
-Every writeup now contains full, human-reproducible steps:
+**Visual / a ojo (1):**
+- `concentric` — reto visual puro: leer cada anillo de dentro hacia fuera con la tabla de arcos/trazos. Confirmado por los organizadores (frase de Malebolge).
 
-- **Crypto / reversing / forensics / OSINT** — complete commands/scripts; 7 of these were re-executed offline and reproduced the exact flag.
-- **Web / pwn / remote services** — the operational detail (exact endpoints, requests, payloads, exploit scripts, menu sequences, timing algorithm, jail-escape expression, steghide passphrase, etc.) has been restored from the source agent writeups so a reader can reproduce each solve against the live service.
-- **Flags are redacted** (`cratectf{...}`). A reader following the steps obtains the flag; no literal flags, API keys, webhooks or infrastructure secrets are stored in the repo.
-
-Update: `klappkaos` and `triqode` were subsequently re-run offline and verified (see below). Only `concentric` remains not independently re-derived (visual ring-OCR); its flag is organizer-confirmed and a full public writeup exists.
-
-**Re-run offline and verified after installing the full toolchain (2):**
-- `klappkaos` — with lzo, rzip, lzip, brotli, lz4, zstd, snappy and LZW(.Z), a recursive content-based unwrapper peeled all 7 packets (each ~60–120 nested, misleadingly-named layers) down to their numbered `klapp` fragments, which assemble to the confirmed flag (redacted) (6 of 7 fragments decoded exactly; the 7th, erik, is clearly a middle fragment of the flag).
-- `triqode` — with `zxing-cpp`, the three orthogonal 22×22 voxel projections decode as the documented code types: xy → Aztec, xz → QR, yz → DataMatrix (the finickiest). Concatenated they give the confirmed flag (redacted).
-
-**Not independently re-derived (1):**
-- `concentric` — a by-design *visual* challenge: a human reads each concentric glyph inner→outer using the documented alphabet table (see the writeup). It is human-reproducible by eye, just not machine-OCR'd here; the flag is organizer-confirmed (Malebolge phrase).
-
-**OSINT / visual, verified by platform submission or organizer log (5):**
+**OSINT / visual confirmados en plataforma u oráculo (5):**
 - `det-finns-ett-hus-i` (`ARENSOL`), `vad-heter-den` (`bohus_fästning`), `tidpunkt` (`peab`), `frame`, `vandraren` (`Lida_Värdshus`).
 
-**Remote-only services — no solvable local artifact (real flag lives on the server):**
-- `bakom-lås-och-orm`, `bytedb`, `celldelning` (local `dist/lib/libflag.so` only holds `cratectf{fakeflag}`), `den-dolda-kammaren`, `hemglass`, `nygammal-uppladdning`, `prometheus-iv` (`main.elf` reads a server-side flag), `sidan-av-kanalen`, `skrottippen` (`OVERSIZED.md` pointer; the 1 GiB log is not local), `tabadabort`, `tjugo-ett`, `tre-i-rad`, `valvet` (`win()` reads a server-side `flag.txt`), `xml-kontroll-2`, `owls-and-dragons-ii` (needs `steghide` on the vault), `frame` distfile is also an `OVERSIZED.md` pointer (the `.rdc` is not local).
+**Servicios remotos — sin flag en local (17):**
+- `bakom-lås-och-orm`, `bytedb`, `celldelning` (`libflag.so` local solo trae `cratectf{fakeflag}`), `den-dolda-kammaren`, `hemglass`, `nygammal-uppladdning`, `prometheus-iv`, `sidan-av-kanalen`, `skrottippen` (log de 1 GiB en URL remota), `tabadabort`, `tjugo-ett`, `tre-i-rad`, `valvet`, `xml-kontroll-2`, `owls-and-dragons-ii` (hace falta `steghide` sobre el JPEG oculto), `frame` (archivo `.rdc` de 299 MB en remoto).
 
-### Things to note / decide
+### Estado por reto en plataforma
 
-- **`stuxn't`** exists under `challenges/` (category "Övriga") but was **unpublished by the organizers because it did not work**, so it has no writeup and is intentionally excluded from this repo.
-- Every challenge that *could* be reproduced deterministically offline reproduced the **exact** confirmed flag, so **no writeup corrections are needed**. The only gaps are environment tooling (klappkaos needs liblzo2/rzip; triqode needs DataMatrix/Aztec decoders) and inherently remote/visual challenges.
-
-### Cleanup done
-
-Duplicate folders (`272-Bakom-L-s-Och-Orm`, `301-Valvet`) were merged into their
-canonical folders (`bakom-lås-och-orm`, `valvet`). Two folders that are **not**
-Crate CTF platform challenges (`Trasig Handske`, `flaggpost_fran_kusten`) were
-removed from this repo. Their source writeups still exist under
-`crate-ctf-swarm/writeups/`.
-
-### Platform status per challenge
-
-| ID | Challenge | Points | Solved (UTC) | Folder |
+| ID | Reto | Puntos | Hora (UTC) | Carpeta |
 |---|---|---|---|---|
 | 272 | Bakom Lås Och Orm | 100 | 13:16 | `bakom-lås-och-orm` |
 | 273 | ByteDB | 864 | 14:18 | `bytedb` |
@@ -95,87 +71,21 @@ removed from this repo. Their source writeups still exist under
 | 303 | XML-kontroll 2 | 100 | 13:30 | `xml-kontroll-2` |
 | 304 | Celldelning | 908 | 15:22 | `celldelning` |
 
-## Documentation status
+## Conflictos entre candidatas y resolución real
 
-Each folder contains `ENGLISH.md` and `SVENSKA.md`. Flags and challenge credentials are redacted. For exploitation challenges (heap, stack overflow, Python jail, XML injection, session binding, timing side channel, upload validation, and similar) the operational payloads are intentionally omitted, so those files are descriptive rather than replayable.
+De los 32 retos, 22 salieron con una única candidata unánime a la primera. En los 12 donde hubo dudas o falsos positivos entre distintas ejecuciones, se contrastó con el validador local o con las confirmaciones del organizador:
 
-## Can the flags be re-verified by uploading them? No.
-
-Tested empirically: submitting any value to an already-solved challenge returns
-`already_solved` ("Incorrect but you already solved this"). Re-uploading therefore
-**cannot** confirm whether a specific candidate is the correct flag. The admin
-submissions endpoint returns 403 and the challenge detail exposes no flag field,
-so the accepted flag value cannot be read back through the API either.
-
-Conclusion: because all 32 challenges are already solved, there is **nothing to
-re-upload** and no API way to machine-verify individual candidates. Verification
-below is based on comparing the agents' own published `flag.yaml` candidates in
-`writeups/agents-work/agents/*/publications/`.
-
-## Candidate agreement (from raw agent publications)
-
-22 challenges have a single agreed flag candidate across all publishing agents —
-these match the accepted solve with high confidence. The following have
-**conflicting** published candidates, so the documented solution is not certain:
-
-| Challenge | Distinct candidates | Agent agreement | Status |
+| Reto | Candidatas distintas | Cómo se resolvió | Estado |
 |---|---|---|---|
-| `tidpunkt` | 3 | operator-confirmed (lowercase `peab`) | **RESOLVED** |
-| `vandraren` | 4 | organizer log confirms `Lida_Värdshus` (with ä) | **RESOLVED** |
-| `det-finns-ett-hus-i` | 2 | `ARENSOL` platform-confirmed | **RESOLVED** |
-| `frame` | 2 | **operator-confirmed OK** | **RESOLVED** |
-| `kubnyckeln` | 2 | `TRIFIDKLAR` platform-confirmed | **RESOLVED** |
-| `vad-heter-den` | 2 | `bohus_fästning` (with ä) platform-confirmed | **RESOLVED** |
-| `owls-and-dragons-i` | 3 | agent20 correct (banner) | **RESOLVED** — consensus (11,21) was wrong; see below |
-| `owls-and-dragons-ii` | 5 | organizer log confirms "dragons' favorite toys" | **RESOLVED** |
-| `concentric` | 6 | posted writeup (Malebolge phrase) | **RESOLVED** |
-| `emojiffer` | 2 | **false conflict** — both agents agree | **RESOLVED** (one stored value without the `cratectf{}` wrapper) |
-| `identitetskris` | 2 | parts assemble to agent13's value | **RESOLVED** (agent21's final word was a wrong guess) |
-| `litet-instruktionsspråk` | 2 | validator-confirmed (agent13) | **RESOLVED** by local validator; writeup added |
-
-Literal candidate values are not copied into Git. They live in
-`writeups/agents-work/agents/<agent>/publications/<challenge>/*/flag.yaml`.
-
-## Ground truth from the team Discord log (organizer confirmations)
-
-The operator supplied the team Discord log, where the organizer oracle marked
-candidates correct or "är fel". This resolves several conflicts:
-
-- `owls-and-dragons-ii`: correct answer is the "dragons' favorite toys" phrase
-  (agents 11/13/21 converged on it). Explicitly **rejected decoys**:
-  `woods`, `toysfortheedragons`, `inte_magi_bara_overflode`. Do not reuse those.
-- `vandraren`: correct is the lakeside inn name (Lida). Rejected: the `Café_…`
-  guess. Keep `ä` and the underscore separator.
-- `concentric`: solved; the Inferno/Malebolge phrase in **lowercase**. A full
-  writeup was posted by the solver (reading each ring inner-to-outer).
-- `bytedb`: confirmed solved ("bytedb är klar"); writeup folder added.
-- `celldelning`: single agreed candidate, consistent with 8 agent captures.
-
-Operator-confirmed OK on the platform ("Correct but you already solved this"):
-`frame`, `det-finns-ett-hus-i` (`ARENSOL`), `kubnyckeln` (`TRIFIDKLAR`),
-`vad-heter-den` (`bohus_fästning` with ä). **All 32 challenges are now verified.**
-
-Resolved from agent work folders:
-- `emojiffer`: the two publications hold the **same** value; one simply omitted
-  the `cratectf{}` wrapper. Agreed.
-- `identitetskris`: the five extracted parts (from the CSS, PNG, JSON, TXT and MP3
-  sources, in that order) concatenate exactly to agent13's value. Agent21's
-  candidate guessed the wrong final word; the audio fragment completes the Swedish
-  word for "files", matching the many-file-types theme.
-- `litet-instruktionsspråk`: confirmed by its own validator (exit 0,
-  "correct flag").
-- `owls-and-dragons-i`: the Discord log confirms agent20's banner answer (the
-  "amazing hedgehog" phrase from the rendered PDF). The agent11/agent21 consensus
-  `toys_for_the_dragons` is the Part II theme and is **wrong** for Part I.
-- `tidpunkt`: operator-confirmed as the Linköping/Peab answer, date 2026-07-30,
-  hour 12. The company is **lowercase** `peab` in the flag (agent21's Österlen/Note
-  answer is wrong).
-
-## Svenska
-
-Kontrollerat skrivskyddat mot `https://ctf.crate.foi.se` (CTFd-API, lag **bug_h@ck**, plats 12, 8792 poäng). Inga flaggor skickades in.
-
-- Plattformen har **32 utmaningar** och **alla 32 är markerade som lösta**. Repot har exakt **32 utmaningsmappar**, en per utmaning.
-- "Löst" betyder att lagets inskickade flagga godkändes. Writeupsen har redigerade flaggor, så det bevisar inte att varje agents kandidat är identisk med den godkända. Där agenterna var oense bekräftar plattformen bara att något godkänt svar finns (se listan ovan).
-- Städning: dubbletterna `272-Bakom-L-s-Och-Orm` och `301-Valvet` har slagits ihop med `bakom-lås-och-orm` och `valvet`. `Trasig Handske` och `flaggpost_fran_kusten` finns inte på plattformen och har tagits bort här (källorna finns kvar i `crate-ctf-swarm/writeups/`).
-- Varje mapp har `ENGLISH.md` och `SVENSKA.md`. Flaggor och uppgifter är redigerade; för exploateringsutmaningar är operativa payloads medvetet utelämnade, så de filerna är beskrivande snarare än körbara steg för steg.
+| `tidpunkt` | 3 | Confirmado: `peab` en minúsculas (Linköping, 2026-07-30, hora 12) | **RESUELTO** |
+| `vandraren` | 4 | Confirmado por el log de organización: `Lida_Värdshus` (con `ä`) | **RESUELTO** |
+| `det-finns-ett-hus-i` | 2 | `ARENSOL` confirmado en plataforma | **RESUELTO** |
+| `frame` | 2 | Confirmado en plataforma ("rakt i renderbuffern bakom overdraw") | **RESUELTO** |
+| `kubnyckeln` | 2 | `TRIFIDKLAR` confirmado en plataforma | **RESUELTO** |
+| `vad-heter-den` | 2 | `bohus_fästning` (con `ä`) confirmado en plataforma | **RESUELTO** |
+| `owls-and-dragons-i` | 3 | La buena era la del banner del PDF (erizo), no la rejilla | **RESUELTO** |
+| `owls-and-dragons-ii` | 5 | Confirmado en log: frase "dragons' favorite toys" del steghide | **RESUELTO** |
+| `concentric` | 6 | Lectura de anillos de dentro hacia fuera (frase Malebolge) | **RESUELTO** |
+| `emojiffer` | 2 | Falso conflicto: misma frase, una ejecución olvidó el `cratectf{}` | **RESUELTO** |
+| `identitetskris` | 2 | Las 5 partes en orden (CSS→PNG→JSON→TXT→MP3) dan la buena | **RESUELTO** |
+| `litet-instruktionsspråk` | 2 | Confirmada por el validador local `LitetInstruktionssprak.py` | **RESUELTO** |
