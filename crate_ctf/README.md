@@ -1,19 +1,5 @@
 # Crate CTF 2026 — Writeups (2.º puesto · Categoría Gymnasium)
 
-Aquí están los writeups de **los 32 retos que saqué** en el Crate CTF 2026 — **32 solves**, quedando **2.º puesto en la categoría Gymnasium** con **8.792 puntos**.
-
-Cada reto tiene su carpeta en [`verified solves/`](./verified%20solves) con su `ESPAÑOL.md`. Las flags están censuradas (`cratectf{...}`) a propósito; si sigues los pasos o tiras los scripts contra los archivos, las sacas tú mismo sin drama.
-
-## Cómo salió esto (sin complicarse la vida)
-
-La idea era no perder tiempo haciendo todo a mano cuando se podía automatizar:
-
-- Varios scripts y agentes en paralelo atacando web, pwn, reversing, cripto, forense, OSINT y misc mientras uno se toma un café.
-- Todo coordinado por un canal compartido en NFS: cada proceso iba soltando hipótesis y candidatas de flag como eventos inmutables para no pisarse el trabajo.
-- Nada se daba por bueno hasta que otro proceso lo reproducía de cero siguiendo los pasos, y al final siempre se revisaba a mano antes de meter la flag en la plataforma (sobre todo en estego visual, audio y OSINT donde las máquinas a veces alucinan entre una `ä` y una `a`).
-
-Después del evento se volvió a comprobar todo: las 32 flags están confirmadas en la plataforma y los retos deterministas se re-ejecutaron offline para asegurar que los writeups reproducen de verdad.
-
 ## Retos resueltos (32 / 32)
 
 | Reto | Categoría | Valor | Hora (2026-11-21) |
